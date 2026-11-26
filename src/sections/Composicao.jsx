@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import Grafico from '../components/Grafico.jsx'
 import Secao from '../components/Secao.jsx'
 import { C, tooltipBase, eixoTexto } from '../lib/tema.js'
-import { VALIDAS, TODAS, magra, primeira, ultima } from '../lib/derivar.js'
+import { VALIDAS, TODAS, magra, primeira, ultima, RESUMO } from '../lib/derivar.js'
 import { n1 } from '../lib/fmt.js'
 
 // Esta tela e sobre COMPOSICAO, e 31/07 não tem composição válida. Um null no meio
@@ -79,8 +79,10 @@ export default function Composicao() {
   return (
     <Secao
       olho="A composição ao longo do tempo"
-      titulo="A faixa laranja encolhe. A verde não."
-      legenda={<>As duas faixas somadas dão o peso. A gordura cai de <b>{n1(primeira.gordura)}</b> para <b>{n1(ultima.gordura)} kg</b> enquanto a massa magra fica na mesma faixa o tempo todo, entre {n1(Math.min(...VALIDAS.map(magra)))} e {n1(Math.max(...VALIDAS.map(magra)))} kg.</>}
+      titulo={RESUMO.dMagra < 0
+        ? `A faixa laranja encolheu ${n1(Math.abs(RESUMO.dGordura))} kg. A verde, ${n1(Math.abs(RESUMO.dMagra))}.`
+        : 'A faixa laranja encolhe. A verde não.'}
+      legenda={<>As duas faixas somadas dão o peso. A gordura cai de <b>{n1(primeira.gordura)}</b> para <b>{n1(ultima.gordura)} kg</b> enquanto a massa magra sai de <b>{n1(magra(primeira))}</b> para <b>{n1(magra(ultima))} kg</b>, tendo andado entre {n1(Math.min(...VALIDAS.map(magra)))} e {n1(Math.max(...VALIDAS.map(magra)))} no caminho.</>}
     >
       <div className="cartao">
         <Grafico opcao={opcao} altura={300} aria="Gordura e massa magra empilhadas ao longo do tempo, somando o peso" />

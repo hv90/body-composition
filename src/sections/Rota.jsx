@@ -47,7 +47,7 @@ export default function Rota() {
             label: { formatter: 'saudável abaixo de 25', color: C.bom } },
           { yAxis: IMC_META, lineStyle: { color: C.musculo, type: 'dotted', width: 1.6 },
             label: { formatter: `meta ${META_PESO} kg`, color: C.musculo,
-              position: 'insideEndTop' } }
+              position: 'insideStartTop' } }
         ]
       }
     }]
@@ -78,8 +78,8 @@ export default function Rota() {
       {
         name: 'Falta até a meta', type: 'bar', stack: 'x', data: [restante], barWidth: 44,
         itemStyle: { color: 'rgba(139,152,168,0.22)', borderRadius: [0, 10, 10, 0] },
-        label: { show: true, color: C.fraco, fontSize: 13, fontWeight: 600,
-          formatter: `${n1(restante)} kg` }
+        label: { show: restante / totalCaminho > 0.08, color: C.fraco, fontSize: 13,
+          fontWeight: 600, formatter: `${n1(restante)} kg` }
       }
     ]
   }), [])
@@ -103,6 +103,7 @@ export default function Rota() {
         <div className="rodape" style={{ paddingTop: 4 }}>
           <b style={{ color: 'var(--texto)' }}>
             {Math.round((percorrido / totalCaminho) * 100)}% do caminho, em {RESUMO.dias} dias.
+            Faltam {n1(restante)} kg.
           </b>{' '}
           Nos {n1(meta)} kg o IMC fica em {n1(IMC_META)}, encostando na faixa saudável. O
           aparelho sugere {n1(ultima.pesoAlvo)} kg, mas essa conta é dele, feita só de altura e idade.

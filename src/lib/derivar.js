@@ -50,6 +50,22 @@ export const INTERVALOS = VALIDAS.slice(1).map((s, i) => {
 
 export const QUASE_PARADAS = INTERVALOS.filter(i => i.quaseParada)
 
+export const ULTIMO_INTERVALO = INTERVALOS[INTERVALOS.length - 1]
+
+// O último intervalo quando ele CONTRADIZ a série. Duas condições, nenhuma com
+// número mágico, as duas se apagando sozinhas na medição seguinte:
+//   - a balança desceu e a gordura SUBIU (o peso que saiu não era gordura), ou
+//   - é a maior perda de massa magra de toda a série.
+// Existe porque em 20/11 a abertura diria "80,7% vieram da gordura" e nada na
+// tela contaria que a última semana foi inteira no sentido oposto.
+export const REVERSAO = (() => {
+  const i = ULTIMO_INTERVALO
+  if (!i) return null
+  const gorduraSubiu = i.dGordura > 0 && i.dPeso < 0
+  const piorMagra = i.dMagra < 0 && INTERVALOS.every(x => x.dMagra >= i.dMagra)
+  return (gorduraSubiu || piorMagra) ? { ...i, gorduraSubiu, piorMagra } : null
+})()
+
 // O intervalo em que o músculo mais subiu. Derivado para que o superlativo da
 // seção dos dois momentos não vire mentira quando chegar uma semana melhor.
 export const MAIOR_GANHO_MUSCULO = INTERVALOS.reduce((a, b) => b.dMusculo > a.dMusculo ? b : a)

@@ -1,7 +1,7 @@
 # Composicao corporal em graficos
 
-Quinze laudos de bioimpedancia da balanca que acompanha a serie desde julho, de
-23/07/2026 a 13/11/2026, mais quatro de uma segunda balanca que entrou em 25/09,
+Dezesseis laudos de bioimpedancia da balanca que acompanha a serie desde julho, de
+23/07/2026 a 20/11/2026, mais quatro de uma segunda balanca que entrou em 25/09,
 virados em uma pagina de graficos ECharts. Mobile-first: tudo foi desenhado para 375 px de largura
 primeiro, e o desktop apenas se acomoda.
 
@@ -80,7 +80,7 @@ Os laudos trazem um `pesoAlvo` proprio (50,3 kg no laudo mais recente), que e a
 sugestao do aparelho a partir de altura e idade. Esse campo continua nos dados, mas
 nao manda em nada: a barra de progresso e a linha pontilhada dos graficos usam os
 60 kg. Nessa meta o IMC fica em 26,0, logo acima da faixa saudavel, e o caminho de
-71,0 kg ate la esta 89% andado.
+71,0 kg ate la esta 99% andado.
 
 ## A segunda balanca
 
@@ -117,6 +117,29 @@ imprimir a relacao cintura/quadril, que voltou em 08/10. O campo `whr` simplesme
 some das sessoes em que o aparelho nao o imprimiu, em vez de ser preenchido com um
 numero inventado; `ultimoCom('whr')` devolve a medicao mais recente que ainda tem o
 campo, e a tela diz de quando ela e quando nao e a ultima.
+
+## Quando a ultima medicao contradiz a serie
+
+Em 20/11 a balanca caiu 1,1 kg e a gordura SUBIU 0,9 kg: os 2,0 kg que sairam eram
+massa magra, a maior perda de massa magra de toda a serie, e o percentual de gordura
+subiu 2,1 p.p. A abertura teria dito "10,9 kg a menos, e 80,7% vieram da gordura" e
+nada na tela contaria que a ultima semana foi inteira no sentido oposto.
+
+`REVERSAO` em `derivar.js` olha so o ULTIMO intervalo e dispara em duas condicoes,
+nenhuma com numero magico e as duas se apagando sozinhas na medicao seguinte:
+
+- a balanca desceu e a gordura SUBIU (o peso que saiu nao era gordura), ou
+- e a maior perda de massa magra de toda a serie.
+
+O aviso sai no mesmo lugar do aviso da gordura parada, e os dois podem aparecer
+juntos se um dia as duas condicoes valerem ao mesmo tempo.
+
+A mesma medicao derrubou o titulo da secao 2, que afirmava **"A faixa laranja
+encolhe. A verde nao."** A verde encolheu: 39,4 para 37,4 kg num intervalo so, e o
+minimo da serie. O titulo passou a sair dos dois numeros (`A faixa laranja encolheu
+8,8 kg. A verde, 2,1.`) e volta a frase antiga sozinho se a massa magra voltar a
+fechar o periodo no positivo. A legenda tambem parou de dizer que a massa magra
+"fica na mesma faixa o tempo todo", porque ja nao fica.
 
 ## O ponto fora do padrao do tronco
 

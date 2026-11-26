@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import Grafico from '../components/Grafico.jsx'
 import Secao from '../components/Secao.jsx'
 import { C, tooltipBase, eixoTexto } from '../lib/tema.js'
-import { VALIDAS, magra, RESUMO, META_PESO, primeira, ultima, GORDURA_PARADA } from '../lib/derivar.js'
+import { VALIDAS, magra, RESUMO, META_PESO, primeira, ultima, GORDURA_PARADA, REVERSAO } from '../lib/derivar.js'
 import { n1, dKg, dPp } from '../lib/fmt.js'
 
 // Linha simples no tempo: a data corre da esquerda para a direita, que é como se lê.
@@ -121,6 +121,22 @@ export default function Abertura() {
                 O percentual de gordura <b>caiu {n1(Math.abs(GORDURA_PARADA.dPercGordura))} p.p.</b>{' '}
                 com a gordura no mesmo número.</>
             )}
+          </span>
+        </div>
+      )}
+
+      {REVERSAO && (
+        <div className="aviso">
+          <span className="mk">⚠</span>
+          <span className="tx">
+            <b>A última medição foi no sentido contrário.</b> Em {REVERSAO.dias} dias
+            a balança caiu <b>{n1(Math.abs(REVERSAO.dPeso))} kg</b>
+            {REVERSAO.gorduraSubiu
+              ? <>, mas a gordura <b>subiu {n1(REVERSAO.dGordura)} kg</b>: o que saiu
+                  foi massa magra, <b>{n1(Math.abs(REVERSAO.dMagra))} kg</b> dela</>
+              : <> e <b>{n1(Math.abs(REVERSAO.dMagra))} kg</b> disso era massa magra</>}.
+            {REVERSAO.piorMagra && <> É a maior perda de massa magra de toda a série.</>}
+            {' '}O percentual de gordura subiu {n1(Math.abs(REVERSAO.dPercGordura))} p.p. no período.
           </span>
         </div>
       )}
