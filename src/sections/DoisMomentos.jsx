@@ -32,6 +32,12 @@ const NARRATIVA = {
     texto: 'A gordura ficou nos mesmos 24,0 kg e o músculo subiu 0,2 kg. A balança marcou 300 gramas a mais sem que nada disso fosse gordura, e o percentual de gordura caiu mesmo com ela subindo.',
     tom: 'bom'
   },
+  '10/dez': {
+    quando: '20 de novembro a 10 de dezembro · 20 dias',
+    titulo: 'Nada se mexeu, nem para um lado nem para o outro',
+    texto: 'Peso +0,1 kg, gordura −0,1 kg, músculo +0,1 kg. Todos os três andaram 0,1, que é a menor casa que o laudo imprime: em vinte dias o corpo ficou onde estava. Depois da semana anterior, que foi para trás, parar já é notícia.',
+    tom: 'bom'
+  },
   '23/out': {
     quando: '15 a 23 de outubro · 8 dias',
     titulo: 'Os 100 gramas eram gordura, e só gordura',
@@ -46,15 +52,23 @@ function narrativaDerivada(ev) {
   const subiuMusculo = ev.dMusculo > 0
   const gorduraParada = ev.dGordura === 0
   const musculoParado = ev.dMusculo === 0
+  // 0,1 kg é a menor casa que o laudo imprime. Quando TUDO andou só isso, não houve
+  // troca de nada: chamar de "trocou gordura por músculo" seria ler ruído como notícia.
+  const naResolucao = [ev.dPeso, ev.dGordura, ev.dMusculo].every(v => Math.abs(v) <= 0.1)
   return {
     quando: `${ev.de.rotulo} a ${ev.para.rotulo} · ${ev.dias} dias`,
-    titulo: subiuMusculo
+    titulo: naResolucao
+      ? 'Nada se mexeu além da casa decimal'
+      : subiuMusculo
       ? (gorduraParada ? 'A gordura parou, o músculo subiu' : 'Trocou gordura por músculo')
       : musculoParado
         ? (gorduraParada ? 'Nada se mexeu por dentro' : 'O peso que saiu era gordura')
         : (gorduraParada ? 'O peso saiu do músculo' : 'A balança quase não se mexeu'),
-    texto: `A balança marcou ${dKg(ev.dPeso)}. Por dentro: gordura ${dKg(ev.dGordura)}` +
-      ` e músculo ${dKg(ev.dMusculo)}.`,
+    texto: naResolucao
+      ? `Peso ${dKg(ev.dPeso)}, gordura ${dKg(ev.dGordura)}, músculo ${dKg(ev.dMusculo)}.` +
+        ' Tudo dentro de 0,1 kg, que é a menor casa que o laudo imprime.'
+      : `A balança marcou ${dKg(ev.dPeso)}. Por dentro: gordura ${dKg(ev.dGordura)}` +
+        ` e músculo ${dKg(ev.dMusculo)}.`,
     tom: ev.dMusculo >= 0 ? 'bom' : 'ruim'
   }
 }

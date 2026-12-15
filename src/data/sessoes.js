@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Fonte: 16 laudos Fitdays "Relatório de análise de composição corporal",
+// Fonte: 17 laudos Fitdays "Relatório de análise de composição corporal",
 // a balança que acompanha a série desde julho. Transcrição literal dos PDFs.
 // Nenhum valor foi calculado aqui.
 //
@@ -275,6 +275,21 @@ export const SESSOES = [
     musculoSegPerc: { bracoE: 92.2,  bracoD: 91.8,  tronco: 93.2,  pernaE: 97.3,  pernaD: 97.2 },
     z20:  { bracoD: 403.5, bracoE: 406.3, tronco: 19.6, pernaD: 292.1, pernaE: 286.9 },
     z100: { bracoD: 365.7, bracoE: 365.8, tronco: 14.8, pernaD: 263.2, pernaE: 259.2 }
+  },
+  {
+    data: '2026-12-10', rotulo: '10/dez', hora: '13:03', idLaudo: 'perfil A',
+    alturaRelatada: 152, composicaoValida: true,
+    peso: 60.2, gordura: 22.6, ossea: 2.5, proteica: 7.5, agua: 27.6,
+    muscular: 35.1, esqueletico: 20.3,
+    pontuacao: 69, imc: 26.1, percGordura: 37.5, obesidadePerc: 124,
+    pesoAlvo: 48.9, visceral: 9, tmb: 1182, livreGordura: 37.6,
+    subcutanea: 26.7, smi: 6.7, idadeCorporal: 66, whr: 0.84,
+    gorduraSeg:     { bracoE: 1.6,   bracoD: 1.6,   tronco: 12.2,  pernaE: 3.5,   pernaD: 3.5 },
+    gorduraSegPerc: { bracoE: 183.5, bracoD: 185.3, tronco: 265.2, pernaE: 171.7, pernaD: 171.2 },
+    musculoSeg:     { bracoE: 1.8,   bracoD: 1.8,   tronco: 16.2,  pernaE: 5.9,   pernaD: 5.9 },
+    musculoSegPerc: { bracoE: 92.9,  bracoD: 92.6,  tronco: 93.3,  pernaE: 97.6,  pernaD: 97.4 },
+    z20:  { bracoD: 397.7, bracoE: 402.1, tronco: 20.3, pernaD: 283.6, pernaE: 279.2 },
+    z100: { bracoD: 360.8, bracoE: 362.1, tronco: 15.5, pernaD: 255.6, pernaE: 252.6 }
   }
 ]
 

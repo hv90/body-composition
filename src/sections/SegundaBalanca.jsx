@@ -114,9 +114,10 @@ export default function SegundaBalanca() {
         distância entre as duas foi de {n1(Math.abs(CONFRONTO ? CONFRONTO.maiorDifPeso : PARES[0].difPeso))} kg.
         Sobre <b>gordura</b> a distância chega
         a {n1(Math.abs(CONFRONTO ? CONFRONTO.maiorDifGordura : PARES[0].difGordura))} kg.
-        {SO_BALANCA_1.length > 0 && <> A segunda não mediu em{' '}
-          {SO_BALANCA_1.map(s => s.rotulo).join(', ')}, então esta comparação para
-          em {PARES[PARES.length - 1].rotulo} enquanto a série principal segue.</>}
+        {SO_BALANCA_1.length > 0 && <> A segunda não mede desde{' '}
+          {PARES[PARES.length - 1].rotulo}: a série principal já andou{' '}
+          {SO_BALANCA_1.length} {SO_BALANCA_1.length === 1 ? 'medição' : 'medições'} sem
+          ela, e é aí que esta comparação para.</>}
       </>}
     >
       <div className="cartao">

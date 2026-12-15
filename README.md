@@ -1,7 +1,7 @@
 # Composicao corporal em graficos
 
-Dezesseis laudos de bioimpedancia da balanca que acompanha a serie desde julho, de
-23/07/2026 a 20/11/2026, mais quatro de uma segunda balanca que entrou em 25/09,
+Dezessete laudos de bioimpedancia da balanca que acompanha a serie desde julho, de
+23/07/2026 a 10/12/2026, mais quatro de uma segunda balanca que entrou em 25/09,
 virados em uma pagina de graficos ECharts. Mobile-first: tudo foi desenhado para 375 px de largura
 primeiro, e o desktop apenas se acomoda.
 
@@ -31,6 +31,8 @@ pelo mesmo motivo:
   subiu e nada do que entrou era gordura.
 - **15 → 23 de outubro, −0,1 kg.** Gordura **−0,3 kg**, musculo **0,0 kg**. Os 100
   gramas que a balanca marcou eram gordura, e a massa magra subiu 0,2 kg.
+- **20 de novembro → 10 de dezembro, +0,1 kg.** Gordura **−0,1 kg**, musculo
+  **+0,1 kg**. Os tres andaram 0,1, que e a menor casa que o laudo imprime.
 
 `src/lib/derivar.js` marca esses intervalos sozinho (`quaseParada`, `|dPeso| < 0.5`),
 sem lista fixa, e o titulo da secao conta quantos sao. O texto de cada painel e
@@ -38,6 +40,12 @@ escrito a mao para os intervalos que ja aconteceram; um intervalo novo cai em
 `narrativaDerivada()`, montada a partir dos proprios numeros. Antes dessa funcao,
 um terceiro quase-parado deixava a pagina inteira em branco, porque o objeto de
 narrativas so conhecia dois.
+
+**0,1 kg e a menor casa que o laudo imprime**, e a derivacao agora sabe disso. No
+quinto quase-parado (20/11 → 10/12) peso, gordura e musculo andaram 0,1 cada um, e
+o titulo que sairia era "Trocou gordura por musculo" — ler ruido como noticia.
+Quando os tres estao dentro de 0,1, o titulo passa a dizer que nada se mexeu alem
+da casa decimal.
 
 O quarto (15 → 23/10) foi o primeiro a cair na derivacao, e ela segurou: a pagina
 renderizou inteira. O texto que saiu dela era correto e fraco ("A balanca quase nao
@@ -80,7 +88,7 @@ Os laudos trazem um `pesoAlvo` proprio (50,3 kg no laudo mais recente), que e a
 sugestao do aparelho a partir de altura e idade. Esse campo continua nos dados, mas
 nao manda em nada: a barra de progresso e a linha pontilhada dos graficos usam os
 60 kg. Nessa meta o IMC fica em 26,0, logo acima da faixa saudavel, e o caminho de
-71,0 kg ate la esta 99% andado.
+71,0 kg ate la esta 98% andado.
 
 ## A segunda balanca
 
@@ -95,9 +103,10 @@ sobre quanto daquele peso e gordura, e nos primeiros seis dias apontaram direcoe
 opostas: a primeira viu a gordura subir 0,3 kg, a segunda viu cair 0,3 kg. Com dois
 pontos nenhuma provou nada, e a secao diz isso.
 
-A segunda nao mediu em 08/10 nem em 23/10. `SO_BALANCA_1` em `derivar.js` lista
-os dias em que so a primeira mediu depois que a segunda ja existia, e a legenda da
-secao diz onde a comparacao para enquanto a serie principal segue.
+A segunda nao mede desde 29/10. `SO_BALANCA_1` em `derivar.js` lista os dias em que
+so a primeira mediu depois que a segunda ja existia; a legenda citava essas datas
+uma a uma ate virarem cinco, e agora conta QUANTAS medicoes a serie principal andou
+sem ela.
 
 Com o terceiro par, a discordancia de DIRECAO deixou de valer: no intervalo inteiro
 as duas veem gordura caindo. O titulo da secao e o aviso saem de
@@ -133,6 +142,10 @@ nenhuma com numero magico e as duas se apagando sozinhas na medicao seguinte:
 
 O aviso sai no mesmo lugar do aviso da gordura parada, e os dois podem aparecer
 juntos se um dia as duas condicoes valerem ao mesmo tempo.
+
+Em 10/12 ele se apagou sozinho, que era o teste de verdade: a gordura caiu 0,1 kg e
+a massa magra subiu 0,2, entao nenhuma das duas condicoes vale mais e o bloco
+vermelho sumiu sem ninguem editar nada.
 
 A mesma medicao derrubou o titulo da secao 2, que afirmava **"A faixa laranja
 encolhe. A verde nao."** A verde encolheu: 39,4 para 37,4 kg num intervalo so, e o
