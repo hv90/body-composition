@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Fonte: 17 laudos Fitdays "Relatório de análise de composição corporal",
+// Fonte: 18 laudos Fitdays "Relatório de análise de composição corporal",
 // a balança que acompanha a série desde julho. Transcrição literal dos PDFs.
 // Nenhum valor foi calculado aqui.
 //
@@ -290,6 +290,24 @@ export const SESSOES = [
     musculoSegPerc: { bracoE: 92.9,  bracoD: 92.6,  tronco: 93.3,  pernaE: 97.6,  pernaD: 97.4 },
     z20:  { bracoD: 397.7, bracoE: 402.1, tronco: 20.3, pernaD: 283.6, pernaE: 279.2 },
     z100: { bracoD: 360.8, bracoE: 362.1, tronco: 15.5, pernaD: 255.6, pernaE: 252.6 }
+  },
+  {
+    data: '2026-12-21', rotulo: '21/dez', hora: '14:29', idLaudo: 'perfil A',
+    alturaRelatada: 152, composicaoValida: true,
+    peso: 59.6, gordura: 20.1, ossea: 2.6, proteica: 7.9, agua: 29.0,
+    muscular: 36.9, esqueletico: 21.5,
+    pontuacao: 73, imc: 25.8, percGordura: 33.8, obesidadePerc: 122,
+    pesoAlvo: 50.7, tmb: 1223, livreGordura: 39.5,
+    subcutanea: 24.1, smi: 7.1,
+    // visceral, idadeCorporal e whr: a digitalizacao cortou a margem direita e os
+    // tres valores ficaram ilegiveis (do "Idade corporal" so sobrou um "6", do RCQ
+    // so "0.8"). Campos ausentes em vez de adivinhados.
+    gorduraSeg:     { bracoE: 1.3,   bracoD: 1.4,   tronco: 10.7,  pernaE: 3.2,   pernaD: 3.1 },
+    gorduraSegPerc: { bracoE: 157.5, bracoD: 159.2, tronco: 233.4, pernaE: 154.9, pernaD: 154.2 },
+    musculoSeg:     { bracoE: 2.0,   bracoD: 2.0,   tronco: 17.1,  pernaE: 6.3,   pernaD: 6.3 },
+    musculoSegPerc: { bracoE: 102.3, bracoD: 102.0, tronco: 98.7,  pernaE: 103.5, pernaD: 103.3 },
+    z20:  { bracoD: 372.1, bracoE: 375.6, tronco: 20.5, pernaD: 265.5, pernaE: 263.7 },
+    z100: { bracoD: 338.5, bracoE: 339.2, tronco: 16.2, pernaD: 237.8, pernaE: 237.7 }
   }
 ]
 

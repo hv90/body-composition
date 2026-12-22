@@ -1,7 +1,7 @@
 # Composicao corporal em graficos
 
-Dezessete laudos de bioimpedancia da balanca que acompanha a serie desde julho, de
-23/07/2026 a 10/12/2026, mais quatro de uma segunda balanca que entrou em 25/09,
+Dezoito laudos de bioimpedancia da balanca que acompanha a serie desde julho, de
+23/07/2026 a 21/12/2026, mais quatro de uma segunda balanca que entrou em 25/09,
 virados em uma pagina de graficos ECharts. Mobile-first: tudo foi desenhado para 375 px de largura
 primeiro, e o desktop apenas se acomoda.
 
@@ -79,6 +79,40 @@ abertura, as contagens de medicoes, a faixa da massa magra, o IMC atual, o tronc
 no mapa do corpo, a pontuacao e a idade corporal. Acrescentar uma medicao e
 editar UM arquivo (`src/data/sessoes.js`); o resto da pagina se reescreve.
 
+## A meta de 60 kg foi batida em 21/12
+
+Em 151 dias o peso saiu de 71,0 para 59,6 kg: 0,4 kg ABAIXO dos 60. E a massa magra
+fechou o periodo exatamente onde comecou, 39,5 kg, entao `fracaoGordura` deu 100%:
+cada quilo que saiu da balanca era gordura.
+
+Isso quebrou a secao da rota, que presumia uma meta ainda por alcancar. `restante`
+virou NEGATIVO (−0,4), a barra empilhada recebeu um segmento de tamanho negativo e o
+texto dizia **"104% do caminho"** e **"Faltam −0,4 kg"**. Agora `atingiu` separa os
+dois casos: a barra fica inteira verde e arredondada dos dois lados, o cabecalho do
+cartao troca para "Meta alcancada" e a frase diz em quantos dias e quanto abaixo.
+
+O titulo da secao 2 voltou sozinho para **"A faixa laranja encolhe. A verde nao."**
+Ele so troca para a versao com dois numeros quando `RESUMO.dMagra < 0`, e com a
+massa magra de volta aos 39,5 o delta e exatamente zero.
+
+## Quando o laudo vem cortado
+
+A digitalizacao de 21/12 cortou a margem direita e tres campos ficaram ilegiveis:
+**grau de gordura visceral** (nenhum digito), **idade corporal** (so um "6") e
+**RCQ** (so "0.8"). Os tres SOMEM do registro, como ja acontecia com `whr` em 25/09
+e 01/10 e com `idadeCelular` em 29/10.
+
+O perigo aqui nao era o campo vazio, era o que o codigo fazia com ele.
+`faixaVisceral(undefined)` caia no ultimo ramo e devolvia **'vermelha'**: a legenda
+ia AFIRMAR que a gordura visceral tinha ido da faixa amarela para a vermelha, que e
+o oposto do que os dados mostram (o ultimo valor legivel e 9, verde). `RESUMO`
+tambem produzia dois `NaN`.
+
+Agora os tres consumidores passam por `ultimoCom(campo)`, que ja existia para o
+`whr`: a tela mostra o ultimo valor que EXISTE, diz de quando ele e, e a legenda
+avisa que o laudo mais recente veio cortado nesse campo. Os deltas do `RESUMO` dao
+`null` em vez de `NaN`.
+
 ## A meta de 60 kg
 
 `META_PESO` em `src/lib/derivar.js`. Veio de fora dos laudos, e por isso esta
@@ -88,7 +122,7 @@ Os laudos trazem um `pesoAlvo` proprio (50,3 kg no laudo mais recente), que e a
 sugestao do aparelho a partir de altura e idade. Esse campo continua nos dados, mas
 nao manda em nada: a barra de progresso e a linha pontilhada dos graficos usam os
 60 kg. Nessa meta o IMC fica em 26,0, logo acima da faixa saudavel, e o caminho de
-71,0 kg ate la esta 98% andado.
+71,0 kg foi andado por inteiro em 21/12, e 0,4 kg alem.
 
 ## A segunda balanca
 

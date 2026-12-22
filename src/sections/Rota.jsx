@@ -24,7 +24,15 @@ export default function Rota() {
       splitLine: { show: false }
     },
     series: [{
-      type: 'line', data: VALIDAS.map(s => s.imc),
+      type: 'line',
+      // Com 17 pontos os rótulos passaram a se encostar no fim da linha, onde o IMC
+      // anda de décimo em décimo. Alternam acima e abaixo do ponto, o que dobra a
+      // largura disponível para cada um. label.position não aceita função no ECharts,
+      // então a posição vai item a item.
+      data: VALIDAS.map((s, i) => ({
+        value: s.imc,
+        label: { position: i % 2 === 0 ? 'top' : 'bottom' }
+      })),
       smooth: 0.25, symbol: 'circle', symbolSize: 7,
       lineStyle: { color: C.texto, width: 2.5 },
       itemStyle: { color: C.texto, borderColor: C.fundo, borderWidth: 2 },
@@ -35,7 +43,13 @@ export default function Rota() {
         data: FAIXAS_IMC
           .filter(f => f.ate > 24 && f.de < 32)
           .map(f => [
-            { yAxis: Math.max(f.de, 24), itemStyle: { color: f.cor }, name: f.nome },
+            // A linha termina dentro de UMA das faixas, e o nome dessa faixa fica no
+            // rodapé dela, bem onde o último ponto chega. Quem contém o IMC atual
+            // manda o nome para o topo da própria faixa; o resto fica como estava.
+            { yAxis: Math.max(f.de, 24), itemStyle: { color: f.cor }, name: f.nome,
+              label: (ultima.imc >= f.de && ultima.imc < f.ate)
+                ? { position: 'insideTopRight' }
+                : undefined },
             { yAxis: Math.min(f.ate, 32) }
           ])
       },
@@ -56,7 +70,12 @@ export default function Rota() {
   const meta = META_PESO
   const percorrido = Math.round((primeira.peso - ultima.peso) * 10) / 10
   const restante = Math.round((ultima.peso - meta) * 10) / 10
-  const totalCaminho = Math.round((percorrido + restante) * 10) / 10
+  const totalCaminho = Math.round((primeira.peso - meta) * 10) / 10
+  // Em 21/12 ela passou dos 60 kg. Sem isto a barra empilhada recebe um segmento
+  // negativo e o texto diz "104% do caminho" e "Faltam −0,4 kg".
+  const atingiu = restante <= 0
+  const verde = atingiu ? totalCaminho : percorrido
+  const cinza = atingiu ? 0 : restante
 
   const trilha = useMemo(() => ({
     animationDuration: 800,
@@ -70,16 +89,16 @@ export default function Rota() {
     yAxis: { type: 'category', data: [''], show: false },
     series: [
       {
-        name: 'Já perdeu', type: 'bar', stack: 'x', data: [percorrido], barWidth: 44,
-        itemStyle: { color: C.bom, borderRadius: [10, 0, 0, 10] },
+        name: 'Já perdeu', type: 'bar', stack: 'x', data: [verde], barWidth: 44,
+        itemStyle: { color: C.bom, borderRadius: atingiu ? [10, 10, 10, 10] : [10, 0, 0, 10] },
         label: { show: true, color: '#0A0E14', fontSize: 13, fontWeight: 700,
           formatter: `${n1(percorrido)} kg` }
       },
       {
-        name: 'Falta até a meta', type: 'bar', stack: 'x', data: [restante], barWidth: 44,
+        name: 'Falta até a meta', type: 'bar', stack: 'x', data: [cinza], barWidth: 44,
         itemStyle: { color: 'rgba(139,152,168,0.22)', borderRadius: [0, 10, 10, 0] },
-        label: { show: restante / totalCaminho > 0.08, color: C.fraco, fontSize: 13,
-          fontWeight: 600, formatter: `${n1(restante)} kg` }
+        label: { show: cinza / totalCaminho > 0.08, color: C.fraco, fontSize: 13,
+          fontWeight: 600, formatter: `${n1(cinza)} kg` }
       }
     ]
   }), [])
@@ -97,15 +116,19 @@ export default function Rota() {
       <div className="cartao">
         <div style={{ padding: '13px 14px 0', fontSize: 11.5, color: C.tenue,
           letterSpacing: '.05em', textTransform: 'uppercase' }}>
-          Caminho até a meta de {n1(meta)} kg
+          {atingiu ? `Meta de ${n1(meta)} kg alcançada` : `Caminho até a meta de ${n1(meta)} kg`}
         </div>
-        <Grafico opcao={trilha} altura={96} aria={`Já perdeu ${percorrido} kg, faltam ${restante} kg até a meta de ${meta} kg`} />
+        <Grafico opcao={trilha} altura={96} aria={atingiu
+          ? `Já perdeu ${percorrido} kg e passou da meta de ${meta} kg`
+          : `Já perdeu ${percorrido} kg, faltam ${restante} kg até a meta de ${meta} kg`} />
         <div className="rodape" style={{ paddingTop: 4 }}>
           <b style={{ color: 'var(--texto)' }}>
-            {Math.round((percorrido / totalCaminho) * 100)}% do caminho, em {RESUMO.dias} dias.
-            Faltam {n1(restante)} kg.
+            {atingiu
+              ? <>Meta batida em {RESUMO.dias} dias, e {n1(Math.abs(restante))} kg abaixo dela.</>
+              : <>{Math.round((percorrido / totalCaminho) * 100)}% do caminho, em {RESUMO.dias} dias.
+                  Faltam {n1(restante)} kg.</>}
           </b>{' '}
-          Nos {n1(meta)} kg o IMC fica em {n1(IMC_META)}, encostando na faixa saudável. O
+          Nos {n1(meta)} kg o IMC fica em {n1(IMC_META)}, e ela está em {n1(ultima.imc)}. O
           aparelho sugere {n1(ultima.pesoAlvo)} kg, mas essa conta é dele, feita só de altura e idade.
         </div>
       </div>

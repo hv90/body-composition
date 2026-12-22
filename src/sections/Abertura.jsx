@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import Grafico from '../components/Grafico.jsx'
 import Secao from '../components/Secao.jsx'
 import { C, tooltipBase, eixoTexto } from '../lib/tema.js'
-import { VALIDAS, magra, RESUMO, META_PESO, primeira, ultima, GORDURA_PARADA, REVERSAO } from '../lib/derivar.js'
+import { VALIDAS, magra, RESUMO, META_PESO, primeira, ultima, ultimoCom, GORDURA_PARADA, REVERSAO } from '../lib/derivar.js'
 import { n1, dKg, dPp } from '../lib/fmt.js'
 
 // Linha simples no tempo: a data corre da esquerda para a direita, que é como se lê.
@@ -167,8 +167,11 @@ export default function Abertura() {
         </div>
         <div className="tile">
           <div className="rot">Gordura visceral</div>
-          <div className="val bom">{primeira.visceral} → {ultima.visceral}</div>
-          <div className="sub">{ultima.visceral < 10 ? 'meta abaixo de 10 atingida' : 'meta abaixo de 10'}</div>
+          <div className="val bom">{primeira.visceral} → {ultimoCom('visceral').visceral}</div>
+          <div className="sub">
+            {ultimoCom('visceral').visceral < 10 ? 'meta abaixo de 10 atingida' : 'meta abaixo de 10'}
+            {ultimoCom('visceral') !== ultima && <> · últ. {ultimoCom('visceral').rotulo}</>}
+          </div>
         </div>
       </div>
     </Secao>

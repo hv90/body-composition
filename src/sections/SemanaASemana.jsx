@@ -21,6 +21,14 @@ export default function SemanaASemana() {
       return acc
     }, [])
 
+    // Os limites do eixo eram fixos (−2,5 a +1,4) e a massa magra de 21/12 bateu
+    // +1,9: a barra saía pela borda de cima. Agora saem dos próprios dados, com
+    // meio quilo de folga para os rótulos, que ficam acima e abaixo dos pontos.
+    const extremos = INTERVALOS.flatMap(i => [i.dGordura, i.dMagra, i.dPeso])
+    const passo = 0.5
+    const yMin = Math.floor(Math.min(...extremos) / passo) * passo - passo
+    const yMax = Math.ceil(Math.max(...extremos) / passo) * passo + passo
+
     return {
       animationDuration: 700,
       grid: { left: 34, right: 14, top: 46, bottom: 52 },
@@ -44,7 +52,7 @@ export default function SemanaASemana() {
         axisLine: { lineStyle: { color: C.borda } }, axisTick: { show: false }
       },
       yAxis: {
-        type: 'value', min: -2.5, max: 1.4,
+        type: 'value', min: yMin, max: yMax,
         axisLabel: { ...eixoTexto, formatter: v => (v > 0 ? '+' : '') + v },
         axisLine: { show: false }, axisTick: { show: false },
         splitLine: { lineStyle: { color: 'rgba(35,46,61,0.5)' } }

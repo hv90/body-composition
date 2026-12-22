@@ -122,9 +122,11 @@ export const RESUMO = {
   dMusculo: r1(ultima.muscular - primeira.muscular),
   dPercGordura: r1(ultima.percGordura - primeira.percGordura),
   dImc: r1(ultima.imc - primeira.imc),
-  dVisceral: ultima.visceral - primeira.visceral,
+  // null, não NaN, quando o laudo mais recente não trouxe o campo. A tela decide
+  // o que mostrar; um NaN vazaria como "NaN" na página.
+  dVisceral: ultima.visceral != null ? ultima.visceral - primeira.visceral : null,
   dPontuacao: ultima.pontuacao - primeira.pontuacao,
-  dIdadeCorporal: ultima.idadeCorporal - primeira.idadeCorporal,
+  dIdadeCorporal: ultima.idadeCorporal != null ? ultima.idadeCorporal - primeira.idadeCorporal : null,
   // Quanto do peso perdido saiu de gordura. Passa de 100% quando a massa
   // magra sobe enquanto o peso cai.
   fracaoGordura: r1((r1(ultima.gordura - primeira.gordura) / r1(ultima.peso - primeira.peso)) * 100)

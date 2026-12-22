@@ -12,6 +12,11 @@ export default function SinaisInternos() {
   // A atualização de software de 25/09 parou de imprimir cintura/quadril, então
   // o último valor disponível pode não ser o da última medição. A tela diz de quando é.
   const whr = ultimoCom('whr')
+  // Em 21/12 a digitalização cortou a margem e visceral e idade corporal ficaram
+  // ilegíveis. Sem isto, faixaVisceral(undefined) caía no último ramo e a legenda
+  // afirmava que a gordura visceral tinha ido para a faixa VERMELHA.
+  const visc = ultimoCom('visceral')
+  const idade = ultimoCom('idadeCorporal')
 
   const gauge = useMemo(() => ({
     animationDuration: 900,
@@ -32,7 +37,7 @@ export default function SinaisInternos() {
           offsetCenter: [0, '48%'], color: C.texto, fontSize: 40, fontWeight: 700,
           valueAnimation: true, formatter: '{value}'
         },
-        data: [{ value: ultima.visceral, name: 'gordura visceral hoje' }]
+        data: [{ value: visc.visceral, name: visc === ultima ? 'gordura visceral hoje' : `gordura visceral em ${visc.rotulo}` }]
       },
       {
         type: 'gauge', min: 0, max: 20, startAngle: 205, endAngle: -25,
@@ -78,10 +83,13 @@ export default function SinaisInternos() {
       },
       {
         name: 'Idade corporal', type: 'line', yAxisIndex: 1,
-        data: VALIDAS.map(s => s.idadeCorporal),
+        data: VALIDAS.map(s => s.idadeCorporal ?? null),
+        connectNulls: false,
         symbol: 'circle', symbolSize: 7, smooth: 0.2,
         lineStyle: { color: C.alerta, width: 2.5 }, itemStyle: { color: C.alerta },
         endLabel: { show: true, color: C.alerta, fontSize: 10, fontWeight: 600,
+          // sem isto o rótulo do fim imprime "null anos" quando o campo falta
+          formatter: p => (p.value == null ? '' : p.value + ' anos'),
           formatter: p => p.value + ' anos', offset: [-4, -14] }
       }
     ]
@@ -91,13 +99,14 @@ export default function SinaisInternos() {
     <Secao
       olho="Por dentro"
       titulo="A gordura que ninguém vê também cedeu"
-      legenda={<>O ponteiro fino marca onde estava em julho. A gordura visceral é a que fica em volta dos órgãos, e é a que mais pesa na saúde. Caiu de <b>{primeira.visceral}</b> para <b>{ultima.visceral}</b>{faixaVisceral(primeira.visceral) === faixaVisceral(ultima.visceral)
-        ? <>, sem sair da faixa {faixaVisceral(ultima.visceral)}</>
-        : <>, da faixa {faixaVisceral(primeira.visceral)} para a {faixaVisceral(ultima.visceral)}</>}
-        {ultima.visceral > 9 && <>. Abaixo de 10 começa o verde.</>}</>}
+      legenda={<>O ponteiro fino marca onde estava em julho. A gordura visceral é a que fica em volta dos órgãos, e é a que mais pesa na saúde. Caiu de <b>{primeira.visceral}</b> para <b>{visc.visceral}</b>{faixaVisceral(primeira.visceral) === faixaVisceral(visc.visceral)
+        ? <>, sem sair da faixa {faixaVisceral(primeira.visceral)}.</>
+        : <>, da faixa {faixaVisceral(primeira.visceral)} para a {faixaVisceral(visc.visceral)}.</>}
+        {visc.visceral > 9 && <> Abaixo de 10 começa o verde.</>}
+        {visc !== ultima && <> O laudo de {ultima.rotulo} veio cortado nesse campo, então o número é o de {visc.rotulo}.</>}</>}
     >
       <div className="cartao">
-        <Grafico opcao={gauge} altura={230} aria={`Medidor de gordura visceral, hoje em ${ultima.visceral}, antes em ${primeira.visceral}`} />
+        <Grafico opcao={gauge} altura={230} aria={`Medidor de gordura visceral, ${visc.rotulo} em ${visc.visceral}, antes em ${primeira.visceral}`} />
       </div>
 
       <div className="grade tres" style={{ marginTop: 10, marginBottom: 10 }}>
@@ -108,8 +117,11 @@ export default function SinaisInternos() {
         </div>
         <div className="tile">
           <div className="rot">Idade corp.</div>
-          <div className="val alerta">{ultima.idadeCorporal}</div>
-          <div className="sub">era {primeira.idadeCorporal} · real {PERFIL.idade}</div>
+          <div className="val alerta">{idade.idadeCorporal}</div>
+          <div className="sub">
+            era {primeira.idadeCorporal} · real {PERFIL.idade}
+            {idade !== ultima && <> · últ. {idade.rotulo}</>}
+          </div>
         </div>
         <div className="tile">
           <div className="rot">Cint./quadril</div>
