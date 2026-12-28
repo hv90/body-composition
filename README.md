@@ -1,7 +1,7 @@
 # Composicao corporal em graficos
 
-Dezoito laudos de bioimpedancia da balanca que acompanha a serie desde julho, de
-23/07/2026 a 21/12/2026, mais quatro de uma segunda balanca que entrou em 25/09,
+Dezenove laudos de bioimpedancia da balanca que acompanha a serie desde julho, de
+23/07/2026 a 28/12/2026, mais quatro de uma segunda balanca que entrou em 25/09,
 virados em uma pagina de graficos ECharts. Mobile-first: tudo foi desenhado para 375 px de largura
 primeiro, e o desktop apenas se acomoda.
 
@@ -33,6 +33,8 @@ pelo mesmo motivo:
   gramas que a balanca marcou eram gordura, e a massa magra subiu 0,2 kg.
 - **20 de novembro → 10 de dezembro, +0,1 kg.** Gordura **−0,1 kg**, musculo
   **+0,1 kg**. Os tres andaram 0,1, que e a menor casa que o laudo imprime.
+- **21 → 28 de dezembro, +0,1 kg.** Gordura **+0,5 kg**, musculo **−0,4 kg**. O
+  espelho do primeiro: mesmo peso, composicao pior.
 
 `src/lib/derivar.js` marca esses intervalos sozinho (`quaseParada`, `|dPeso| < 0.5`),
 sem lista fixa, e o titulo da secao conta quantos sao. O texto de cada painel e
@@ -46,6 +48,11 @@ quinto quase-parado (20/11 → 10/12) peso, gordura e musculo andaram 0,1 cada u
 o titulo que sairia era "Trocou gordura por musculo" — ler ruido como noticia.
 Quando os tres estao dentro de 0,1, o titulo passa a dizer que nada se mexeu alem
 da casa decimal.
+
+O sexto (21 → 28/12) descobriu um ramo que faltava: gordura SUBINDO com musculo
+caindo, que e o espelho exato do primeiro painel. A derivacao caia no fundo do poco
+("A balanca quase nao se mexeu", que so repete o titulo da secao) e agora diz
+"Trocou musculo por gordura".
 
 O quarto (15 → 23/10) foi o primeiro a cair na derivacao, e ela segurou: a pagina
 renderizou inteira. O texto que saiu dela era correto e fraco ("A balanca quase nao
@@ -101,6 +108,10 @@ A digitalizacao de 21/12 cortou a margem direita e tres campos ficaram ilegiveis
 **grau de gordura visceral** (nenhum digito), **idade corporal** (so um "6") e
 **RCQ** (so "0.8"). Os tres SOMEM do registro, como ja acontecia com `whr` em 25/09
 e 01/10 e com `idadeCelular` em 29/10.
+
+Em 28/12 o laudo veio inteiro e os tres voltaram (visceral 8, idade corporal 65,
+RCQ 0,84), entao a frase sobre o laudo cortado e os sufixos "últ. 10/dez" sairam da
+tela sozinhos. O mecanismo so aparece enquanto o buraco existe.
 
 O perigo aqui nao era o campo vazio, era o que o codigo fazia com ele.
 `faixaVisceral(undefined)` caia no ultimo ramo e devolvia **'vermelha'**: a legenda

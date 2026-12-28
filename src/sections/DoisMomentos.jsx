@@ -32,6 +32,12 @@ const NARRATIVA = {
     texto: 'A gordura ficou nos mesmos 24,0 kg e o músculo subiu 0,2 kg. A balança marcou 300 gramas a mais sem que nada disso fosse gordura, e o percentual de gordura caiu mesmo com ela subindo.',
     tom: 'bom'
   },
+  '28/dez': {
+    quando: '21 a 28 de dezembro · 7 dias',
+    titulo: 'Trocou músculo por gordura',
+    texto: 'A balança parou nos 59,7 kg, mas por dentro foi na direção contrária à de agosto: a gordura subiu 0,5 kg e o músculo caiu 0,4. Mesmo peso, composição pior.',
+    tom: 'ruim'
+  },
   '10/dez': {
     quando: '20 de novembro a 10 de dezembro · 20 dias',
     titulo: 'Nada se mexeu, nem para um lado nem para o outro',
@@ -63,7 +69,11 @@ function narrativaDerivada(ev) {
       ? (gorduraParada ? 'A gordura parou, o músculo subiu' : 'Trocou gordura por músculo')
       : musculoParado
         ? (gorduraParada ? 'Nada se mexeu por dentro' : 'O peso que saiu era gordura')
-        : (gorduraParada ? 'O peso saiu do músculo' : 'A balança quase não se mexeu'),
+        : gorduraParada
+      ? 'O peso saiu do músculo'
+      : ev.dGordura > 0
+        ? 'Trocou músculo por gordura'
+        : 'Gordura e músculo cederam juntos',
     texto: naResolucao
       ? `Peso ${dKg(ev.dPeso)}, gordura ${dKg(ev.dGordura)}, músculo ${dKg(ev.dMusculo)}.` +
         ' Tudo dentro de 0,1 kg, que é a menor casa que o laudo imprime.'
